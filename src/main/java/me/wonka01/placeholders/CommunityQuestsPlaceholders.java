@@ -51,7 +51,7 @@ public class CommunityQuestsPlaceholders extends PlaceholderExpansion implements
 
         List<QuestController> quests = ActiveQuests.getActiveQuestsInstance().getActiveQuestsList();
         String[] keywords = { "goal", "complete", "remaining", "name", "description", "you", "contribution",
-                "progressbar", "top", "all" };
+            "progressbar", "top", "all" };
 
         QuestController controller = null;
         QuestData questData = null;
@@ -129,6 +129,9 @@ public class CommunityQuestsPlaceholders extends PlaceholderExpansion implements
         // %communityquests_objective_goal_objId_questId%
         if (identifier.startsWith("objective_goal")) {
             int index = extractIndex(identifier.replace(questId, ""));
+            if (!objectiveIndexValid(questData, index)) {
+                return "";
+            }
             return "" + questData.getObjectives().get(index).getGoal();
         }
 
@@ -136,12 +139,18 @@ public class CommunityQuestsPlaceholders extends PlaceholderExpansion implements
         if (identifier.startsWith("objective_completed")) {
             // get value of index from identifier and covert it to an integer
             int index = extractIndex(identifier.replace(questId, ""));
+            if (!objectiveIndexValid(questData, index)) {
+                return "";
+            }
             return "" + questData.getObjectives().get(index).getAmountComplete();
         }
 
         // %communityquests_objective_objId_questId%
         if (identifier.startsWith("objective")) {
             int index = extractIndex(identifier.replace(questId, ""));
+            if (!objectiveIndexValid(questData, index)) {
+                return "";
+            }
             return color(questData.getObjectives().get(index).getDescription());
         }
 
@@ -169,10 +178,17 @@ public class CommunityQuestsPlaceholders extends PlaceholderExpansion implements
                 return controller.getPlayerComponent().getTopPlayers(index + 1).get(index).getName();
             } else if (identifier.contains("contribution")) {
                 return Utils.decimalToString(
-                        controller.getPlayerComponent().getTopPlayers(index + 1).get(index).getAmountContributed());
+                    controller.getPlayerComponent().getTopPlayers(index + 1).get(index).getAmountContributed());
             }
         }
         return null;
+    }
+
+    private boolean objectiveIndexValid(QuestData questData, int index) {
+        return questData != null
+            && questData.getObjectives() != null
+            && index >= 0
+            && index < questData.getObjectives().size();
     }
 
     public static int extractIndex(String input) {
